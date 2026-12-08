@@ -43,3 +43,13 @@ negativos (por exemplo, produto 100,00 com desconto 150,00 e CBS 0,90% resultava
 CBS -0,45), valores que o schema da NF-e não aceita.
 
 Quem tratava o valor negativo na aplicação pode remover esse tratamento.
+
+### Valor sem arredondamento nos resultados de IBS e CBS
+
+`IResultadoCalculoIbs`, `IResultadoCalculoIbsMunicipal` e `IResultadoCalculoCbs` ganharam as propriedades
+`BaseCalculoSemArredondamento` e `ValorSemArredondamento`, com a precisão cheia do cálculo. `BaseCalculo` e
+`Valor` continuam iguais (`Math.Round(valor, 2)`, arredondamento bancário); as novas propriedades servem para
+a aplicação arredondar pelo critério que preferir.
+
+**Possível quebra de compilação:** quem tiver classe própria implementando uma dessas três interfaces precisa
+acrescentar as duas propriedades.

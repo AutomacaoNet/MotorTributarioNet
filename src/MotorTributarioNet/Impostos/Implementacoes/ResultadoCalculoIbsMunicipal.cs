@@ -32,9 +32,13 @@ namespace MotorTributarioNet.Impostos.Implementacoes
         {
             BaseCalculo = Math.Round(baseCalculo, 2);
             Valor = Math.Round(valor, 2);
+            BaseCalculoSemArredondamento = baseCalculo;
+            ValorSemArredondamento = valor;
         }
 
         public decimal BaseCalculo { get; }
         public decimal Valor { get; }
+        public decimal BaseCalculoSemArredondamento { get; }
+        public decimal ValorSemArredondamento { get; }
     }
 }
