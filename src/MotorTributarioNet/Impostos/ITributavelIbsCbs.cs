@@ -79,5 +79,17 @@ namespace MotorTributarioNet.Impostos
         /// Valor do Imposto Seletivo (vIS). Soma na base. Nulo equivale a zero.
         /// </summary>
         decimal? ValorImpostoSeletivoInformado { get; }
+
+        /// <summary>
+        /// Indica que o PIS-ST é cobrado por fora, somando no total da nota (indSomaPISST = 1).
+        /// Quando verdadeiro, o PIS não é deduzido da base, nem o informado nem o recalculado.
+        /// </summary>
+        bool PisStSomaNoTotal { get; }
+
+        /// <summary>
+        /// Indica que a COFINS-ST é cobrada por fora, somando no total da nota (indSomaCOFINSST = 1).
+        /// Quando verdadeiro, a COFINS não é deduzida da base, nem a informada nem a recalculada.
+        /// </summary>
+        bool CofinsStSomaNoTotal { get; }
     }
 }

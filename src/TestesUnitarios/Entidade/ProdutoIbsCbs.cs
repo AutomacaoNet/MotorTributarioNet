@@ -37,5 +37,7 @@ namespace TestCalculosTributarios.Entidade
         public decimal? ValorImpostoImportacaoInformado { get; set; }
         public decimal? ValorIcmsMonofasicoInformado { get; set; }
         public decimal? ValorImpostoSeletivoInformado { get; set; }
+        public bool PisStSomaNoTotal { get; set; }
+        public bool CofinsStSomaNoTotal { get; set; }
     }
 }

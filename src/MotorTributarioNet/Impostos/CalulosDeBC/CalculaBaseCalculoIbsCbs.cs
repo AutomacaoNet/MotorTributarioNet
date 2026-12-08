@@ -93,6 +93,10 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// </summary>
         private decimal CalcularValorPis()
         {
+            // ST cobrada por fora (soma no total da nota): o valor nunca esteve na base, então não é deduzido
+            if (_valoresInformados != null && _valoresInformados.PisStSomaNoTotal)
+                return 0m;
+
             // Valor informado (inclusive zero) prevalece sobre o recálculo; nulo recalcula
             if (_valoresInformados?.ValorPisInformado != null)
                 return _valoresInformados.ValorPisInformado.Value;
@@ -106,6 +110,10 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// </summary>
         private decimal CalcularValorCofins()
         {
+            // ST cobrada por fora (soma no total da nota): o valor nunca esteve na base, então não é deduzido
+            if (_valoresInformados != null && _valoresInformados.CofinsStSomaNoTotal)
+                return 0m;
+
             // Valor informado (inclusive zero) prevalece sobre o recálculo; nulo recalcula
             if (_valoresInformados?.ValorCofinsInformado != null)
                 return _valoresInformados.ValorCofinsInformado.Value;

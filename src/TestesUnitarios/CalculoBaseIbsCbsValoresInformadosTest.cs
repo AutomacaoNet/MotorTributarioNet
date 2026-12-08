@@ -257,6 +257,38 @@ namespace TestCalculosTributarios
             Assert.Equal(0.47m, ibsMunicipal.Valor);
         }
 
+        [Theory]
+        [InlineData(true, true, 820.00, 0.82, 7.38)]
+        [InlineData(false, false, 727.50, 0.73, 6.55)]
+        [InlineData(true, false, 744.00, 0.74, 6.70)]
+        [InlineData(false, true, 803.50, 0.80, 7.23)]
+        public void PisStECofinsStSomandoNoTotalNaoSaoDeduzidos(bool pisStSoma, bool cofinsStSoma,
+            double baseEsperada, double ibsUfEsperado, double cbsEsperada)
+        {
+            var produto = NovoProduto(1000.00m);
+            produto.ValorIcmsInformado = 180.00m;
+            produto.ValorPisInformado = 16.50m;
+            produto.ValorCofinsInformado = 76.00m;
+            produto.PisStSomaNoTotal = pisStSoma;
+            produto.CofinsStSomaNoTotal = cofinsStSoma;
+
+            VerificaResultado(produto, (decimal)baseEsperada, (decimal)ibsUfEsperado, (decimal)cbsEsperada);
+        }
+
+        [Fact]
+        public void PisStECofinsStSomandoNoTotalTambemNaoDeduzemOValorRecalculado()
+        {
+            var produto = NovoProduto(1000.00m);
+            produto.PercentualPis = 1.65m;
+            produto.PercentualCofins = 7.60m;
+            produto.ValorIcmsInformado = 180.00m;
+            produto.PisStSomaNoTotal = true;
+            produto.CofinsStSomaNoTotal = true;
+
+            // PIS e COFINS não informados seriam recalculados (16,50 e 76,00), mas não são deduzidos
+            VerificaResultado(produto, 820.00m, 0.82m, 7.38m);
+        }
+
         [Fact]
         public void TributavelSemAInterfaceContinuaRecalculando()
         {
