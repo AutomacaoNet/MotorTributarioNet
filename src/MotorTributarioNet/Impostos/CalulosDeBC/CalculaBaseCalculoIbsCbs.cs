@@ -96,7 +96,7 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// <summary>
         /// Calcula o valor do PIS para dedução da base
         /// </summary>
-        private decimal CalcularValorPis()
+        public decimal CalcularValorPis()
         {
             // ST cobrada por fora (soma no total da nota): o valor nunca esteve na base, então não é deduzido
             if (_valoresInformados != null && _valoresInformados.PisStSomaNoTotal)
@@ -113,7 +113,7 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// <summary>
         /// Calcula o valor da COFINS para dedução da base
         /// </summary>
-        private decimal CalcularValorCofins()
+        public decimal CalcularValorCofins()
         {
             // ST cobrada por fora (soma no total da nota): o valor nunca esteve na base, então não é deduzido
             if (_valoresInformados != null && _valoresInformados.CofinsStSomaNoTotal)
@@ -130,7 +130,7 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// <summary>
         /// Calcula o valor do ICMS para dedução da base
         /// </summary>
-        private decimal CalcularValorIcms()
+        public decimal CalcularValorIcms()
         {
             // Valor informado (inclusive zero) prevalece sobre o recálculo; nulo recalcula
             if (_valoresInformados?.ValorIcmsInformado != null)
@@ -143,7 +143,7 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// <summary>
         /// Calcula o valor do ISSQN para dedução da base
         /// </summary>
-        private decimal CalcularValorIssqn()
+        public decimal CalcularValorIssqn()
         {
             // Valor informado (inclusive zero) prevalece sobre o recálculo; nulo recalcula
             if (_valoresInformados?.ValorIssqnInformado != null)

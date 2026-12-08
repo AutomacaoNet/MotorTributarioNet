@@ -139,5 +139,14 @@ namespace MotorTributarioNet.Facade
         {
             return new TributacaoIbsCbsSimplesNacional(_tributavel, _tipoDesconto, percentualIbs, percentualCbs).Calcula();
         }
+
+        /// <summary>
+        /// Calcula o valor líquido do item (vProdLiq e vUnComLiq - NT 2026.008) pelo critério da dedução integral:
+        /// valor do produto menos os tributos embutidos nele (ICMS, PIS, COFINS e, em serviço, ISSQN)
+        /// </summary>
+        public IResultadoCalculoValorLiquido CalculaValorLiquido()
+        {
+            return new CalculoValorLiquido(_tributavel, _tipoDesconto).Calcula();
+        }
     }
 }
