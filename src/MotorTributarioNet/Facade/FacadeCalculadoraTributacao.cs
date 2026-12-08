@@ -128,5 +128,16 @@ namespace MotorTributarioNet.Facade
         {
             return new TributacaoCbs(_tributavel, _tipoDesconto).Calcula();
         }
+
+        /// <summary>
+        /// Calcula o IBS e a CBS do item no Simples Nacional (grupo gTribSN - NT 2026.005),
+        /// sobre o valor da operação e sem dedução de tributos. Os valores são devolvidos sem arredondamento.
+        /// </summary>
+        /// <param name="percentualIbs">Alíquota efetiva do IBS no Simples Nacional (pIBSSN)</param>
+        /// <param name="percentualCbs">Alíquota efetiva da CBS no Simples Nacional (pCBSSN)</param>
+        public IResultadoCalculoIbsCbsSimplesNacional CalculaIbsCbsSimplesNacional(decimal percentualIbs, decimal percentualCbs)
+        {
+            return new TributacaoIbsCbsSimplesNacional(_tributavel, _tipoDesconto, percentualIbs, percentualCbs).Calcula();
+        }
     }
 }
