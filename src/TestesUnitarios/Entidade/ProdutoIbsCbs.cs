@@ -34,5 +34,8 @@ namespace TestCalculosTributarios.Entidade
         public decimal? ValorFcpInformado { get; set; }
         public decimal? ValorIcmsUfDestinoInformado { get; set; }
         public decimal? ValorFcpUfDestinoInformado { get; set; }
+        public decimal? ValorImpostoImportacaoInformado { get; set; }
+        public decimal? ValorIcmsMonofasicoInformado { get; set; }
+        public decimal? ValorImpostoSeletivoInformado { get; set; }
     }
 }

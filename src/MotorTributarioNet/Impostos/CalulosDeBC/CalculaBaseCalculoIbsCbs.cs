@@ -52,7 +52,7 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
             // vProd + vServ + vFrete + vSeg + vOutro
             var baseCalculo = CalculaBaseDeCalculo();
 
-            // + vII (Imposto de Importação) - ainda não implementado, será 0 por enquanto
+            // + vII (Imposto de Importação) - somente quando informado
             baseCalculo += ObterValorImpostoImportacao();
 
             // - vDesc (Desconto)
@@ -76,13 +76,13 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
             // - vFcpUfDest (FCP UF Destino) - somente quando informado
             baseCalculo -= ObterValorFcpUfDest();
 
-            // - vIcmsMono (ICMS Monofásico) - ainda não implementado
+            // - vIcmsMono (ICMS Monofásico) - somente quando informado
             baseCalculo -= ObterValorIcmsMonofasico();
 
             // - vIssqn (Valor do ISSQN)
             baseCalculo -= CalcularValorIssqn();
 
-            // + vIS (Imposto Seletivo) - ainda não implementado, será 0 por enquanto
+            // + vIS (Imposto Seletivo) - somente quando informado
             baseCalculo += ObterValorImpostoSeletivo();
 
             return baseCalculo;
@@ -145,13 +145,12 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         }
 
         /// <summary>
-        /// Obtém o valor do Imposto de Importação (vII)
-        /// TODO: Implementar quando a propriedade for adicionada ao ITributavel
+        /// Obtém o valor do Imposto de Importação (vII), quando informado via <see cref="ITributavelIbsCbs"/>
         /// </summary>
         private decimal ObterValorImpostoImportacao()
         {
-            // Propriedade ainda não existe no ITributavel
-            return 0m;
+            // Sem valor informado nada é somado
+            return _valoresInformados?.ValorImpostoImportacaoInformado ?? 0m;
         }
 
         /// <summary>
@@ -192,24 +191,23 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         }
 
         /// <summary>
-        /// Obtém o valor do ICMS Monofásico (vIcmsMono)
-        /// TODO: Implementar cálculo quando mais informações estiverem disponíveis
+        /// Obtém o valor do ICMS Monofásico (vIcmsMono), quando informado via <see cref="ITributavelIbsCbs"/>
         /// </summary>
         private decimal ObterValorIcmsMonofasico()
         {
-            // Cálculo do ICMS Monofásico ainda não implementado
-            return 0m;
+            // Sem valor informado não há dedução
+            return _valoresInformados?.ValorIcmsMonofasicoInformado ?? 0m;
         }
 
         /// <summary>
-        /// Obtém o valor do Imposto Seletivo (vIS)
-        /// TODO: Implementar quando a propriedade for adicionada ao ITributavel
-        /// O IS é um novo imposto da reforma tributária que incidirá sobre produtos específicos
+        /// Obtém o valor do Imposto Seletivo (vIS), quando informado via <see cref="ITributavelIbsCbs"/>
+        /// O IS é um novo imposto da reforma tributária que incidirá sobre produtos específicos;
+        /// o motor não o calcula, apenas aceita o valor já apurado
         /// </summary>
         private decimal ObterValorImpostoSeletivo()
         {
-            // Imposto Seletivo ainda não implementado
-            return 0m;
+            // Sem valor informado nada é somado
+            return _valoresInformados?.ValorImpostoSeletivoInformado ?? 0m;
         }
     }
 }

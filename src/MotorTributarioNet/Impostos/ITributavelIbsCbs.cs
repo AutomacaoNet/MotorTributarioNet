@@ -64,5 +64,20 @@ namespace MotorTributarioNet.Impostos
         /// Valor do FCP da UF de destino (vFCPUFDest). Nulo equivale a zero.
         /// </summary>
         decimal? ValorFcpUfDestinoInformado { get; }
+
+        /// <summary>
+        /// Valor do Imposto de Importação (vII). Soma na base. Nulo equivale a zero.
+        /// </summary>
+        decimal? ValorImpostoImportacaoInformado { get; }
+
+        /// <summary>
+        /// Valor do ICMS monofásico (vICMSMono). Nulo equivale a zero.
+        /// </summary>
+        decimal? ValorIcmsMonofasicoInformado { get; }
+
+        /// <summary>
+        /// Valor do Imposto Seletivo (vIS). Soma na base. Nulo equivale a zero.
+        /// </summary>
+        decimal? ValorImpostoSeletivoInformado { get; }
     }
 }

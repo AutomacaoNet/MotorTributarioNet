@@ -217,6 +217,47 @@ namespace TestCalculosTributarios
         }
 
         [Fact]
+        public void ImpostoDeImportacaoInformadoSomaNaBase()
+        {
+            var produto = NovoProduto(1000.00m);
+            produto.ValorIcmsInformado = 0m;
+            produto.ValorImpostoImportacaoInformado = 100.00m;
+
+            // 1000 + 100 (II) = 1100
+            VerificaResultado(produto, 1100.00m, 1.10m, 9.90m);
+        }
+
+        [Fact]
+        public void IcmsMonofasicoInformadoSubtraiDaBase()
+        {
+            var produto = NovoProduto(1000.00m);
+            produto.ValorIcmsInformado = 0m;
+            produto.ValorIcmsMonofasicoInformado = 150.00m;
+
+            VerificaResultado(produto, 850.00m, 0.85m, 7.65m);
+        }
+
+        [Fact]
+        public void ImpostoSeletivoInformadoSomaNaBase()
+        {
+            var produto = NovoProduto(1000.00m);
+            produto.PercentualIbsUF = 0.05m;
+            produto.PercentualIbsMunicipal = 0.05m;
+            produto.PercentualCbs = 8.80m;
+            produto.ValorIcmsInformado = 250.00m;
+            produto.ValorPisInformado = 0m;
+            produto.ValorCofinsInformado = 0m;
+            produto.ValorImpostoSeletivoInformado = 187.50m;
+
+            // 1000 - 250 + 187,50 (IS) = 937,50
+            // IBS UF e IBS Mun = 0,46875 -> 0,47; CBS = 82,50
+            VerificaResultado(produto, 937.50m, 0.47m, 82.50m);
+
+            var ibsMunicipal = new FacadeCalculadoraTributacao(produto, TipoDesconto.Incondicional).CalculaIbsMunicipal();
+            Assert.Equal(0.47m, ibsMunicipal.Valor);
+        }
+
+        [Fact]
         public void TributavelSemAInterfaceContinuaRecalculando()
         {
             var produto = new Produto
