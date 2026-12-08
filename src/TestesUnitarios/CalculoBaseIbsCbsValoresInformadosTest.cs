@@ -164,6 +164,59 @@ namespace TestCalculosTributarios
         }
 
         [Fact]
+        public void DifalComIcmsEFcpDeDestinoInformados()
+        {
+            var produto = NovoProduto(1000.00m);
+            produto.ValorIcmsInformado = 120.00m;
+            produto.ValorIcmsUfDestinoInformado = 60.00m;
+            produto.ValorFcpUfDestinoInformado = 20.00m;
+
+            // 1000 - 120 - 60 - 20 = 800
+            VerificaResultado(produto, 800.00m, 0.80m, 7.20m);
+        }
+
+        [Fact]
+        public void FcpInformado()
+        {
+            var produto = NovoProduto(1000.00m);
+            produto.ValorIcmsInformado = 180.00m;
+            produto.ValorFcpInformado = 20.00m;
+
+            VerificaResultado(produto, 800.00m, 0.80m, 7.20m);
+        }
+
+        [Fact]
+        public void FcpInformadoZeroNaoCaiNaEstimativaPorPercentual()
+        {
+            var produto = NovoProduto(1000.00m);
+            produto.PercentualFcp = 2.00m;
+            produto.ValorIcmsInformado = 180.00m;
+            produto.ValorFcpInformado = 0m;
+
+            VerificaResultado(produto, 820.00m, 0.82m, 7.38m);
+        }
+
+        [Fact]
+        public void SemValoresDeDestinoNadaEDeduzido()
+        {
+            var produto = NovoProduto(1000.00m);
+            produto.ValorIcmsInformado = 120.00m;
+
+            VerificaResultado(produto, 880.00m, 0.88m, 7.92m);
+        }
+
+        [Fact]
+        public void FcpNaoInformadoContinuaEstimadoPeloPercentual()
+        {
+            var produto = NovoProduto(1000.00m);
+            produto.PercentualFcp = 2.00m;
+            produto.ValorIcmsInformado = 180.00m;
+
+            // 1000 - 180 - FCP estimado 20 (2% de 1000) = 800
+            VerificaResultado(produto, 800.00m, 0.80m, 7.20m);
+        }
+
+        [Fact]
         public void TributavelSemAInterfaceContinuaRecalculando()
         {
             var produto = new Produto

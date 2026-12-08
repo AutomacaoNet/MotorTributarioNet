@@ -49,5 +49,20 @@ namespace MotorTributarioNet.Impostos
         /// Valor do ISSQN destacado na nota (vISSQN). Nulo para o motor recalcular.
         /// </summary>
         decimal? ValorIssqnInformado { get; }
+
+        /// <summary>
+        /// Valor do FCP destacado na nota (vFCP). Nulo para o motor estimar pelo percentual.
+        /// </summary>
+        decimal? ValorFcpInformado { get; }
+
+        /// <summary>
+        /// Valor do ICMS de partilha para a UF de destino (vICMSUFDest). Nulo equivale a zero.
+        /// </summary>
+        decimal? ValorIcmsUfDestinoInformado { get; }
+
+        /// <summary>
+        /// Valor do FCP da UF de destino (vFCPUFDest). Nulo equivale a zero.
+        /// </summary>
+        decimal? ValorFcpUfDestinoInformado { get; }
     }
 }

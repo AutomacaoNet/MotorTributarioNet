@@ -67,13 +67,13 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
             // - vIcms (Valor do ICMS)
             baseCalculo -= CalcularValorIcms();
 
-            // - vIcmsUfDest (ICMS UF Destino) - ainda não implementado
+            // - vIcmsUfDest (ICMS UF Destino) - somente quando informado
             baseCalculo -= ObterValorIcmsUfDest();
 
             // - vFcp (Valor do FCP)
             baseCalculo -= ObterValorFcp();
 
-            // - vFcpUfDest (FCP UF Destino) - ainda não implementado
+            // - vFcpUfDest (FCP UF Destino) - somente quando informado
             baseCalculo -= ObterValorFcpUfDest();
 
             // - vIcmsMono (ICMS Monofásico) - ainda não implementado
@@ -155,21 +155,24 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         }
 
         /// <summary>
-        /// Obtém o valor do ICMS UF Destino (vIcmsUfDest)
-        /// TODO: Implementar quando a propriedade for adicionada ao ITributavel
+        /// Obtém o valor do ICMS UF Destino (vIcmsUfDest), quando informado via <see cref="ITributavelIbsCbs"/>
         /// </summary>
         private decimal ObterValorIcmsUfDest()
         {
-            // Propriedade ainda não existe no ITributavel
-            return 0m;
+            // Sem valor informado não há dedução
+            return _valoresInformados?.ValorIcmsUfDestinoInformado ?? 0m;
         }
 
         /// <summary>
-        /// Obtém o valor do FCP (Fundo de Combate à Pobreza)
-        /// TODO: Melhorar cálculo quando mais informações estiverem disponíveis
+        /// Obtém o valor do FCP (Fundo de Combate à Pobreza): o informado via
+        /// <see cref="ITributavelIbsCbs"/> ou, na falta dele, uma estimativa pelo percentual
         /// </summary>
         private decimal ObterValorFcp()
         {
+            // Valor informado (inclusive zero) prevalece sobre a estimativa; nulo estima
+            if (_valoresInformados?.ValorFcpInformado != null)
+                return _valoresInformados.ValorFcpInformado.Value;
+
             // Cálculo simplificado - pode ser melhorado posteriormente
             if (_tributavel.PercentualFcp > 0)
             {
@@ -180,13 +183,12 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         }
 
         /// <summary>
-        /// Obtém o valor do FCP UF Destino (vFcpUfDest)
-        /// TODO: Implementar quando a propriedade for adicionada ao ITributavel
+        /// Obtém o valor do FCP UF Destino (vFcpUfDest), quando informado via <see cref="ITributavelIbsCbs"/>
         /// </summary>
         private decimal ObterValorFcpUfDest()
         {
-            // Propriedade ainda não existe no ITributavel
-            return 0m;
+            // Sem valor informado não há dedução
+            return _valoresInformados?.ValorFcpUfDestinoInformado ?? 0m;
         }
 
         /// <summary>
