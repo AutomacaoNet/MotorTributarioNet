@@ -26,7 +26,8 @@ namespace MotorTributarioNet.Impostos
     public interface IResultadoCalculoValorLiquido
     {
         /// <summary>
-        /// Total dos tributos deduzidos do valor do produto, sem arredondamento
+        /// Total dos tributos deduzidos do valor do produto, sem arredondamento.
+        /// No critério do rateio, é a parcela dos tributos atribuída ao valor do produto.
         /// </summary>
         decimal ValorTributosDeduzidos { get; }
 

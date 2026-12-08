@@ -26,20 +26,24 @@ using MotorTributarioNet.Impostos.Implementacoes;
 namespace MotorTributarioNet.Impostos.Tributacoes
 {
     /// <summary>
-    /// Calcula o valor líquido do item (vProdLiq e vUnComLiq - NT 2026.008) pelo critério da dedução integral:
+    /// Calcula o valor líquido do item (vProdLiq e vUnComLiq - NT 2026.008):
     /// tira do valor do produto os tributos que estão embutidos nele (ICMS próprio, PIS, COFINS e,
     /// em item de serviço, ISSQN).
-    /// IPI, ICMS-ST, IBS e CBS não saem, porque são cobrados por fora; frete, seguro, outras despesas
-    /// e desconto não alteram o valor líquido.
+    /// Dois critérios (<see cref="CriterioValorLiquido"/>): dedução integral (padrão), que tira todo o valor
+    /// dos tributos, e rateio, que aplica ao produto o percentual que os tributos representam da operação.
+    /// IPI, ICMS-ST, IBS e CBS não saem, porque são cobrados por fora. Na dedução integral, frete, seguro,
+    /// outras despesas e desconto não alteram o valor líquido.
     /// Os tributos vêm dos valores informados em <see cref="ITributavelIbsCbs"/>; na falta deles, do recálculo.
     /// </summary>
     public class CalculoValorLiquido
     {
         private readonly ITributavel _tributavel;
         private readonly CalculaBaseCalculoIbsCbs _calculaBaseCalculoIbsCbs;
+        private readonly CriterioValorLiquido _criterio;
 
-        public CalculoValorLiquido(ITributavel tributavel, TipoDesconto tipoDesconto)
+        public CalculoValorLiquido(ITributavel tributavel, TipoDesconto tipoDesconto, CriterioValorLiquido criterio = CriterioValorLiquido.DeducaoIntegral)
         {
+            _criterio = criterio;
             _tributavel = tributavel ?? throw new ArgumentNullException(nameof(tributavel));
             _calculaBaseCalculoIbsCbs = new CalculaBaseCalculoIbsCbs(_tributavel, tipoDesconto);
         }
@@ -61,12 +65,34 @@ namespace MotorTributarioNet.Impostos.Tributacoes
 
             var valorTributos = CalculaTributosDeduzidos();
 
+            if (_criterio == CriterioValorLiquido.Rateio)
+                valorTributos = RateiaTributosPeloValorDaOperacao(valorProduto, valorTributos);
+
             // vProdLiq = vProd − tributos, nunca negativo
             var valorProdutoLiquido = valorProduto - valorTributos;
             if (valorProdutoLiquido < 0m)
                 valorProdutoLiquido = 0m;
 
             return new ResultadoCalculoValorLiquido(valorTributos, valorProdutoLiquido, quantidade);
+        }
+
+        /// <summary>
+        /// Critério do rateio: parcela dos tributos que cabe ao valor do produto.
+        /// OPER = vProd − vDesc + vFrete + vSeg + vOutro; t_embutida = tributos ÷ OPER;
+        /// tributo do produto = vProd × t_embutida (logo vProdLiq = vProd × (1 − t_embutida)).
+        /// Com OPER zero ou negativa não há como ratear: devolve os tributos inteiros (dedução integral).
+        /// </summary>
+        private decimal RateiaTributosPeloValorDaOperacao(decimal valorProduto, decimal valorTributos)
+        {
+            var valorOperacao = valorProduto - _tributavel.Desconto +
+                _tributavel.Frete + _tributavel.Seguro + _tributavel.OutrasDespesas;
+
+            if (valorOperacao <= 0m)
+                return valorTributos;
+
+            var taxaEmbutida = valorTributos / valorOperacao;
+
+            return valorProduto * taxaEmbutida;
         }
 
         /// <summary>

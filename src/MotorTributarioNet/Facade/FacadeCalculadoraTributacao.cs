@@ -141,12 +141,13 @@ namespace MotorTributarioNet.Facade
         }
 
         /// <summary>
-        /// Calcula o valor líquido do item (vProdLiq e vUnComLiq - NT 2026.008) pelo critério da dedução integral:
+        /// Calcula o valor líquido do item (vProdLiq e vUnComLiq - NT 2026.008):
         /// valor do produto menos os tributos embutidos nele (ICMS, PIS, COFINS e, em serviço, ISSQN)
         /// </summary>
-        public IResultadoCalculoValorLiquido CalculaValorLiquido()
+        /// <param name="criterio">Dedução integral (padrão) ou rateio dos tributos pela operação</param>
+        public IResultadoCalculoValorLiquido CalculaValorLiquido(CriterioValorLiquido criterio = CriterioValorLiquido.DeducaoIntegral)
         {
-            return new CalculoValorLiquido(_tributavel, _tipoDesconto).Calcula();
+            return new CalculoValorLiquido(_tributavel, _tipoDesconto, criterio).Calcula();
         }
     }
 }
