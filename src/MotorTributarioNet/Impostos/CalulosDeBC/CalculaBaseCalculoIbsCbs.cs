@@ -34,11 +34,14 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
     {
         private readonly ITributavel _tributavel;
         private readonly TipoDesconto _tipoDesconto;
+        private readonly ITributavelIbsCbs _valoresInformados;
 
         public CalculaBaseCalculoIbsCbs(ITributavel tributavel, TipoDesconto tipoDesconto) : base(tributavel)
         {
             _tributavel = tributavel;
             _tipoDesconto = tipoDesconto;
+            // Interface opcional: quando o tributável não a implementa, tudo é recalculado como antes
+            _valoresInformados = tributavel as ITributavelIbsCbs;
         }
 
         /// <summary>
@@ -90,6 +93,10 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// </summary>
         private decimal CalcularValorPis()
         {
+            // Valor informado (inclusive zero) prevalece sobre o recálculo; nulo recalcula
+            if (_valoresInformados?.ValorPisInformado != null)
+                return _valoresInformados.ValorPisInformado.Value;
+
             var tributacaoPis = new TributacaoPis(_tributavel, _tipoDesconto);
             return tributacaoPis.Calcula().Valor;
         }
@@ -99,6 +106,10 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// </summary>
         private decimal CalcularValorCofins()
         {
+            // Valor informado (inclusive zero) prevalece sobre o recálculo; nulo recalcula
+            if (_valoresInformados?.ValorCofinsInformado != null)
+                return _valoresInformados.ValorCofinsInformado.Value;
+
             var tributacaoCofins = new TributacaoCofins(_tributavel, _tipoDesconto);
             return tributacaoCofins.Calcula().Valor;
         }
@@ -108,6 +119,10 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// </summary>
         private decimal CalcularValorIcms()
         {
+            // Valor informado (inclusive zero) prevalece sobre o recálculo; nulo recalcula
+            if (_valoresInformados?.ValorIcmsInformado != null)
+                return _valoresInformados.ValorIcmsInformado.Value;
+
             var tributacaoIcms = new TributacaoIcms(_tributavel, _tipoDesconto);
             return tributacaoIcms.Calcula().Valor;
         }
@@ -117,6 +132,10 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// </summary>
         private decimal CalcularValorIssqn()
         {
+            // Valor informado (inclusive zero) prevalece sobre o recálculo; nulo recalcula
+            if (_valoresInformados?.ValorIssqnInformado != null)
+                return _valoresInformados.ValorIssqnInformado.Value;
+
             if (_tributavel.IsServico && _tributavel.PercentualIssqn > 0)
             {
                 var tributacaoIssqn = new TributacaoIssqn(_tributavel, _tipoDesconto);
