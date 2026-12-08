@@ -46,6 +46,7 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
 
         /// <summary>
         /// Calcula a base de cálculo conforme a fórmula da NT 2025.002
+        /// A base nunca é negativa: resultado menor que zero é devolvido como zero
         /// </summary>
         public decimal CalculaBaseCalculo()
         {
@@ -84,6 +85,10 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
 
             // + vIS (Imposto Seletivo) - somente quando informado
             baseCalculo += ObterValorImpostoSeletivo();
+
+            // Não existe IBS/CBS negativo: desconto e tributos acima do valor do item zeram a base
+            if (baseCalculo < 0m)
+                return 0m;
 
             return baseCalculo;
         }
