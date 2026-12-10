@@ -51,7 +51,7 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         public decimal CalculaBaseCalculo()
         {
             // vProd + vServ + vFrete + vSeg + vOutro
-            var baseCalculo = CalculaBaseDeCalculo();
+            var baseCalculo = CalculaValorProdutoMaisAcessorias();
 
             // + vII (Imposto de Importação) - somente quando informado
             baseCalculo += ObterValorImpostoImportacao();
@@ -91,6 +91,23 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
                 return 0m;
 
             return baseCalculo;
+        }
+
+        /// <summary>
+        /// Valor total do item (vProd): o informado via <see cref="ITributavelIbsCbs"/> (valor da nota)
+        /// ou, na falta dele, valor unitário × quantidade com todas as casas
+        /// </summary>
+        public decimal ObterValorProduto()
+        {
+            return _valoresInformados?.ValorProdutoInformado ?? _tributavel.ValorProduto * _tributavel.QuantidadeProduto;
+        }
+
+        /// <summary>
+        /// vProd + vFrete + vSeg + vOutro
+        /// </summary>
+        private decimal CalculaValorProdutoMaisAcessorias()
+        {
+            return ObterValorProduto() + _tributavel.Frete + _tributavel.Seguro + _tributavel.OutrasDespesas;
         }
 
         /// <summary>
@@ -188,7 +205,7 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
             // Cálculo simplificado - pode ser melhorado posteriormente
             if (_tributavel.PercentualFcp > 0)
             {
-                var baseCalculoFcp = CalculaBaseDeCalculo() - _tributavel.Desconto;
+                var baseCalculoFcp = CalculaValorProdutoMaisAcessorias() - _tributavel.Desconto;
                 return baseCalculoFcp * _tributavel.PercentualFcp / 100;
             }
             return 0m;

@@ -72,7 +72,11 @@ namespace MotorTributarioNet.Impostos.Tributacoes
         /// </summary>
         private decimal CalculaValorOperacao()
         {
-            var valorOperacao = (_tributavel.ValorProduto * _tributavel.QuantidadeProduto) +
+            // vProd: o valor da nota, quando informado via ITributavelIbsCbs; senão unitário × quantidade
+            var valorProduto = (_tributavel as ITributavelIbsCbs)?.ValorProdutoInformado ??
+                _tributavel.ValorProduto * _tributavel.QuantidadeProduto;
+
+            var valorOperacao = valorProduto +
                 _tributavel.Frete + _tributavel.Seguro + _tributavel.OutrasDespesas;
 
             // Desconto incondicional abate; condicional não

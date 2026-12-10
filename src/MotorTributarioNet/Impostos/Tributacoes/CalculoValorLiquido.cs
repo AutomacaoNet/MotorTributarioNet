@@ -60,8 +60,8 @@ namespace MotorTributarioNet.Impostos.Tributacoes
                 throw new ArgumentOutOfRangeException(nameof(_tributavel.QuantidadeProduto), quantidade,
                     "A quantidade do item (qCom) deve ser maior que zero para calcular o valor unitário líquido.");
 
-            // vProd
-            var valorProduto = _tributavel.ValorProduto * quantidade;
+            // vProd (o valor da nota, quando informado; senão unitário × quantidade)
+            var valorProduto = _calculaBaseCalculoIbsCbs.ObterValorProduto();
 
             var valorTributos = CalculaTributosDeduzidos();
 

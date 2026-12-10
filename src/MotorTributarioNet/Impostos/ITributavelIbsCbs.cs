@@ -91,5 +91,14 @@ namespace MotorTributarioNet.Impostos
         /// Quando verdadeiro, a COFINS não é deduzida da base, nem a informada nem a recalculada.
         /// </summary>
         bool CofinsStSomaNoTotal { get; }
+
+        /// <summary>
+        /// Valor total do item como está na nota (vProd, com 2 casas) - é o total, não o unitário.
+        /// Quando informado, substitui "valor unitário × quantidade" na base do IBS/CBS, no valor da
+        /// operação do Simples Nacional e no valor líquido, para o cálculo partir exatamente do valor
+        /// da nota (item fracionado pode ter preço × quantidade com mais de 2 casas).
+        /// Nulo para o motor usar valor unitário × quantidade com todas as casas, como antes.
+        /// </summary>
+        decimal? ValorProdutoInformado { get; }
     }
 }
