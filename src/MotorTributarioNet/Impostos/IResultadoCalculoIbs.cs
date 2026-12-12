@@ -36,5 +36,16 @@ namespace MotorTributarioNet.Impostos
         /// Valor do IBS calculado
         /// </summary>
         decimal Valor { get; }
+
+        /// <summary>
+        /// Base de cálculo do IBS com precisão cheia, antes do arredondamento para 2 casas
+        /// </summary>
+        decimal BaseCalculoSemArredondamento { get; }
+
+        /// <summary>
+        /// Valor do IBS com precisão cheia, antes do arredondamento para 2 casas.
+        /// Permite à aplicação escolher o próprio critério de arredondamento.
+        /// </summary>
+        decimal ValorSemArredondamento { get; }
     }
 }

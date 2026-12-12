@@ -34,22 +34,26 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
     {
         private readonly ITributavel _tributavel;
         private readonly TipoDesconto _tipoDesconto;
+        private readonly ITributavelIbsCbs _valoresInformados;
 
         public CalculaBaseCalculoIbsCbs(ITributavel tributavel, TipoDesconto tipoDesconto) : base(tributavel)
         {
             _tributavel = tributavel;
             _tipoDesconto = tipoDesconto;
+            // Interface opcional: quando o tributável não a implementa, tudo é recalculado como antes
+            _valoresInformados = tributavel as ITributavelIbsCbs;
         }
 
         /// <summary>
         /// Calcula a base de cálculo conforme a fórmula da NT 2025.002
+        /// A base nunca é negativa: resultado menor que zero é devolvido como zero
         /// </summary>
         public decimal CalculaBaseCalculo()
         {
             // vProd + vServ + vFrete + vSeg + vOutro
-            var baseCalculo = CalculaBaseDeCalculo();
+            var baseCalculo = CalculaValorProdutoMaisAcessorias();
 
-            // + vII (Imposto de Importação) - ainda não implementado, será 0 por enquanto
+            // + vII (Imposto de Importação) - somente quando informado
             baseCalculo += ObterValorImpostoImportacao();
 
             // - vDesc (Desconto)
@@ -64,32 +68,61 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
             // - vIcms (Valor do ICMS)
             baseCalculo -= CalcularValorIcms();
 
-            // - vIcmsUfDest (ICMS UF Destino) - ainda não implementado
+            // - vIcmsUfDest (ICMS UF Destino) - somente quando informado
             baseCalculo -= ObterValorIcmsUfDest();
 
             // - vFcp (Valor do FCP)
             baseCalculo -= ObterValorFcp();
 
-            // - vFcpUfDest (FCP UF Destino) - ainda não implementado
+            // - vFcpUfDest (FCP UF Destino) - somente quando informado
             baseCalculo -= ObterValorFcpUfDest();
 
-            // - vIcmsMono (ICMS Monofásico) - ainda não implementado
+            // - vIcmsMono (ICMS Monofásico) - somente quando informado
             baseCalculo -= ObterValorIcmsMonofasico();
 
             // - vIssqn (Valor do ISSQN)
             baseCalculo -= CalcularValorIssqn();
 
-            // + vIS (Imposto Seletivo) - ainda não implementado, será 0 por enquanto
+            // + vIS (Imposto Seletivo) - somente quando informado
             baseCalculo += ObterValorImpostoSeletivo();
+
+            // Não existe IBS/CBS negativo: desconto e tributos acima do valor do item zeram a base
+            if (baseCalculo < 0m)
+                return 0m;
 
             return baseCalculo;
         }
 
         /// <summary>
+        /// Valor total do item (vProd): o informado via <see cref="ITributavelIbsCbs"/> (valor da nota)
+        /// ou, na falta dele, valor unitário × quantidade com todas as casas
+        /// </summary>
+        public decimal ObterValorProduto()
+        {
+            return _valoresInformados?.ValorProdutoInformado ?? _tributavel.ValorProduto * _tributavel.QuantidadeProduto;
+        }
+
+        /// <summary>
+        /// vProd + vFrete + vSeg + vOutro
+        /// </summary>
+        private decimal CalculaValorProdutoMaisAcessorias()
+        {
+            return ObterValorProduto() + _tributavel.Frete + _tributavel.Seguro + _tributavel.OutrasDespesas;
+        }
+
+        /// <summary>
         /// Calcula o valor do PIS para dedução da base
         /// </summary>
-        private decimal CalcularValorPis()
+        public decimal CalcularValorPis()
         {
+            // ST cobrada por fora (soma no total da nota): o valor nunca esteve na base, então não é deduzido
+            if (_valoresInformados != null && _valoresInformados.PisStSomaNoTotal)
+                return 0m;
+
+            // Valor informado (inclusive zero) prevalece sobre o recálculo; nulo recalcula
+            if (_valoresInformados?.ValorPisInformado != null)
+                return _valoresInformados.ValorPisInformado.Value;
+
             var tributacaoPis = new TributacaoPis(_tributavel, _tipoDesconto);
             return tributacaoPis.Calcula().Valor;
         }
@@ -97,8 +130,16 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// <summary>
         /// Calcula o valor da COFINS para dedução da base
         /// </summary>
-        private decimal CalcularValorCofins()
+        public decimal CalcularValorCofins()
         {
+            // ST cobrada por fora (soma no total da nota): o valor nunca esteve na base, então não é deduzido
+            if (_valoresInformados != null && _valoresInformados.CofinsStSomaNoTotal)
+                return 0m;
+
+            // Valor informado (inclusive zero) prevalece sobre o recálculo; nulo recalcula
+            if (_valoresInformados?.ValorCofinsInformado != null)
+                return _valoresInformados.ValorCofinsInformado.Value;
+
             var tributacaoCofins = new TributacaoCofins(_tributavel, _tipoDesconto);
             return tributacaoCofins.Calcula().Valor;
         }
@@ -106,8 +147,12 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// <summary>
         /// Calcula o valor do ICMS para dedução da base
         /// </summary>
-        private decimal CalcularValorIcms()
+        public decimal CalcularValorIcms()
         {
+            // Valor informado (inclusive zero) prevalece sobre o recálculo; nulo recalcula
+            if (_valoresInformados?.ValorIcmsInformado != null)
+                return _valoresInformados.ValorIcmsInformado.Value;
+
             var tributacaoIcms = new TributacaoIcms(_tributavel, _tipoDesconto);
             return tributacaoIcms.Calcula().Valor;
         }
@@ -115,8 +160,12 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         /// <summary>
         /// Calcula o valor do ISSQN para dedução da base
         /// </summary>
-        private decimal CalcularValorIssqn()
+        public decimal CalcularValorIssqn()
         {
+            // Valor informado (inclusive zero) prevalece sobre o recálculo; nulo recalcula
+            if (_valoresInformados?.ValorIssqnInformado != null)
+                return _valoresInformados.ValorIssqnInformado.Value;
+
             if (_tributavel.IsServico && _tributavel.PercentualIssqn > 0)
             {
                 var tributacaoIssqn = new TributacaoIssqn(_tributavel, _tipoDesconto);
@@ -126,69 +175,69 @@ namespace MotorTributarioNet.Impostos.CalulosDeBC
         }
 
         /// <summary>
-        /// Obtém o valor do Imposto de Importação (vII)
-        /// TODO: Implementar quando a propriedade for adicionada ao ITributavel
+        /// Obtém o valor do Imposto de Importação (vII), quando informado via <see cref="ITributavelIbsCbs"/>
         /// </summary>
         private decimal ObterValorImpostoImportacao()
         {
-            // Propriedade ainda não existe no ITributavel
-            return 0m;
+            // Sem valor informado nada é somado
+            return _valoresInformados?.ValorImpostoImportacaoInformado ?? 0m;
         }
 
         /// <summary>
-        /// Obtém o valor do ICMS UF Destino (vIcmsUfDest)
-        /// TODO: Implementar quando a propriedade for adicionada ao ITributavel
+        /// Obtém o valor do ICMS UF Destino (vIcmsUfDest), quando informado via <see cref="ITributavelIbsCbs"/>
         /// </summary>
         private decimal ObterValorIcmsUfDest()
         {
-            // Propriedade ainda não existe no ITributavel
-            return 0m;
+            // Sem valor informado não há dedução
+            return _valoresInformados?.ValorIcmsUfDestinoInformado ?? 0m;
         }
 
         /// <summary>
-        /// Obtém o valor do FCP (Fundo de Combate à Pobreza)
-        /// TODO: Melhorar cálculo quando mais informações estiverem disponíveis
+        /// Obtém o valor do FCP (Fundo de Combate à Pobreza): o informado via
+        /// <see cref="ITributavelIbsCbs"/> ou, na falta dele, uma estimativa pelo percentual
         /// </summary>
         private decimal ObterValorFcp()
         {
+            // Valor informado (inclusive zero) prevalece sobre a estimativa; nulo estima
+            if (_valoresInformados?.ValorFcpInformado != null)
+                return _valoresInformados.ValorFcpInformado.Value;
+
             // Cálculo simplificado - pode ser melhorado posteriormente
             if (_tributavel.PercentualFcp > 0)
             {
-                var baseCalculoFcp = CalculaBaseDeCalculo() - _tributavel.Desconto;
+                var baseCalculoFcp = CalculaValorProdutoMaisAcessorias() - _tributavel.Desconto;
                 return baseCalculoFcp * _tributavel.PercentualFcp / 100;
             }
             return 0m;
         }
 
         /// <summary>
-        /// Obtém o valor do FCP UF Destino (vFcpUfDest)
-        /// TODO: Implementar quando a propriedade for adicionada ao ITributavel
+        /// Obtém o valor do FCP UF Destino (vFcpUfDest), quando informado via <see cref="ITributavelIbsCbs"/>
         /// </summary>
         private decimal ObterValorFcpUfDest()
         {
-            // Propriedade ainda não existe no ITributavel
-            return 0m;
+            // Sem valor informado não há dedução
+            return _valoresInformados?.ValorFcpUfDestinoInformado ?? 0m;
         }
 
         /// <summary>
-        /// Obtém o valor do ICMS Monofásico (vIcmsMono)
-        /// TODO: Implementar cálculo quando mais informações estiverem disponíveis
+        /// Obtém o valor do ICMS Monofásico (vIcmsMono), quando informado via <see cref="ITributavelIbsCbs"/>
         /// </summary>
         private decimal ObterValorIcmsMonofasico()
         {
-            // Cálculo do ICMS Monofásico ainda não implementado
-            return 0m;
+            // Sem valor informado não há dedução
+            return _valoresInformados?.ValorIcmsMonofasicoInformado ?? 0m;
         }
 
         /// <summary>
-        /// Obtém o valor do Imposto Seletivo (vIS)
-        /// TODO: Implementar quando a propriedade for adicionada ao ITributavel
-        /// O IS é um novo imposto da reforma tributária que incidirá sobre produtos específicos
+        /// Obtém o valor do Imposto Seletivo (vIS), quando informado via <see cref="ITributavelIbsCbs"/>
+        /// O IS é um novo imposto da reforma tributária que incidirá sobre produtos específicos;
+        /// o motor não o calcula, apenas aceita o valor já apurado
         /// </summary>
         private decimal ObterValorImpostoSeletivo()
         {
-            // Imposto Seletivo ainda não implementado
-            return 0m;
+            // Sem valor informado nada é somado
+            return _valoresInformados?.ValorImpostoSeletivoInformado ?? 0m;
         }
     }
 }
