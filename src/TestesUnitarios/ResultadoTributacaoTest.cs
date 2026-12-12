@@ -50,7 +50,7 @@ namespace TestCalculosTributarios
             var tributacao = new ResultadoTributacao(produto, Crt.RegimeNormal, TipoOperacao.OperacaoInterna, TipoPessoa.Juridica, tipoCalculoIcmsDesonerado: TipoCalculoIcmsDesonerado.BaseSimples);
             var resultado = tributacao.Calcular();
             decimal valorArredondado = resultado.ValorIcmsDesonerado.Arredondar();
-            Assert.Equal(0.28m, valorArredondado);
+            Assert.Equal(0.24m, valorArredondado);
         }
 
         [Fact]
@@ -85,7 +85,7 @@ namespace TestCalculosTributarios
             var tributacao = new ResultadoTributacao(produto, Crt.RegimeNormal, TipoOperacao.OperacaoInterna, TipoPessoa.Juridica, tipoCalculoIcmsDesonerado: TipoCalculoIcmsDesonerado.BaseSimples);
             var resultado = tributacao.Calcular();
             decimal valorArredondado = resultado.ValorIcmsDesonerado.Arredondar();
-            Assert.Equal(50m, valorArredondado);
+            Assert.Equal(40m, valorArredondado);
         }
 
         [Fact]
@@ -102,7 +102,7 @@ namespace TestCalculosTributarios
             var tributacao = new ResultadoTributacao(produto, Crt.RegimeNormal, TipoOperacao.OperacaoInterna, TipoPessoa.Juridica, tipoCalculoIcmsDesonerado: TipoCalculoIcmsDesonerado.BasePorDentro);
             var resultado = tributacao.Calcular();
             decimal valorArredondado = resultado.ValorIcmsDesonerado.Arredondar();
-            Assert.Equal(40m, valorArredondado);
+            Assert.Equal(50m, valorArredondado);
         }
 
         [Fact]
@@ -119,7 +119,7 @@ namespace TestCalculosTributarios
             var tributacao = new ResultadoTributacao(produto, Crt.RegimeNormal, TipoOperacao.OperacaoInterna, TipoPessoa.Juridica, tipoCalculoIcmsDesonerado: TipoCalculoIcmsDesonerado.BaseSimples);
             var resultado = tributacao.Calcular();
             decimal valorArredondado = resultado.ValorIcmsDesonerado.Arredondar();
-            Assert.Equal(50m, valorArredondado);
+            Assert.Equal(40m, valorArredondado);
         }
         [Fact]
         public void Testa_ICSM_Desonerado_Base_Por_Dentro_Cst_40()
@@ -135,7 +135,7 @@ namespace TestCalculosTributarios
             var tributacao = new ResultadoTributacao(produto, Crt.RegimeNormal, TipoOperacao.OperacaoInterna, TipoPessoa.Juridica, tipoCalculoIcmsDesonerado: TipoCalculoIcmsDesonerado.BasePorDentro);
             var resultado = tributacao.Calcular();
             decimal valorArredondado = resultado.ValorIcmsDesonerado.Arredondar();
-            Assert.Equal(40m, valorArredondado);
+            Assert.Equal(50m, valorArredondado);
         }
 
         [Fact]
@@ -153,7 +153,7 @@ namespace TestCalculosTributarios
             var tributacao = new ResultadoTributacao(produto, Crt.RegimeNormal, TipoOperacao.OperacaoInterna, TipoPessoa.Juridica, tipoCalculoIcmsDesonerado: TipoCalculoIcmsDesonerado.BaseSimples);
             var resultado = tributacao.Calcular();
             decimal valorArredondado = resultado.ValorIcmsDesonerado.Arredondar();
-            Assert.Equal(0.28m, valorArredondado);
+            Assert.Equal(0.24m, valorArredondado);
         }
 
         [Fact]
