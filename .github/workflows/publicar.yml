@@ -8,6 +8,10 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      id-token: write
+
     steps:
     - uses: actions/checkout@v4
     
@@ -39,10 +43,16 @@ jobs:
       run: dotnet test --no-build --verbosity normal
       working-directory: 'src/'
       
+    - name: NuGet login (Trusted Publishing)
+      id: nuget-login
+      uses: NuGet/login@v1
+      with:
+        user: ${{ secrets.NUGET_USER }}
+
     - name: Publish-Nuget
       uses: robertorp/publish-nuget@master
       with:
         PROJECT_FILE_PATH: 'src/MotorTributarioNet/MotorTributarioNet.csproj'
-        NUGET_KEY: ${{secrets.NUGET_API_KEY}}
+        NUGET_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         TAG_COMMIT: false
         VERSION_STATIC: ${{ steps.date.outputs.date }}
