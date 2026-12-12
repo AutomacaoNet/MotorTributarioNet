@@ -23,6 +23,11 @@ jobs:
       uses: actions/setup-dotnet@v4
       with:
         dotnet-version: 8.0.x
+
+    - name: Setup .NET 10
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
         
     - name: Restore dependencies Motor
       run: dotnet restore
@@ -38,4 +43,8 @@ jobs:
 
     - name: Test on .NET 8.0
       run: dotnet test --no-build --verbosity normal --framework net8.0 --configuration Release
+      working-directory: 'src/'
+
+    - name: Test on .NET 10.0
+      run: dotnet test --no-build --verbosity normal --framework net10.0 --configuration Release
       working-directory: 'src/'
